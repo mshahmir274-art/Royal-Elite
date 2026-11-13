@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Royal Elite - Luxury Investment Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Cinzel & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Welcome Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <!-- Firebase SDKs v10 (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        luxury: {
+                            gold: '#D4AF37',
+                            lightGold: '#F3E5AB',
+                            darkGold: '#AA771C',
+                            darkBg: '#0B0B0F',
+                            cardBg: '#14141C',
+                            border: '#2A2A38'
+                        }
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0B0B0F;
+            color: #F3E5AB;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA771C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-gradient-bg {
+            background: linear-gradient(135deg, #D4AF37 0%, #AA771C 100%);
+        }
+        .luxury-card {
+            background: linear-gradient(145deg, #14141C 0%, #0E0E14 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        .luxury-input {
+            background: #0E0E14;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: #F3E5AB;
+        }
+        .luxury-input:focus {
+            border-color: #D4AF37;
+            outline: none;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0B0F;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #AA771C;
+            border-radius: 10px;
+        }
+        @keyframes multiColorGlow {
+            0% { border-color: #D4AF37; box-shadow: inset 0 0 20px rgba(212,175,55,0.2), 0 0 15px rgba(212,175,55,0.3); }
+            16% { border-color: #3b82f6; box-shadow: inset 0 0 20px rgba(59,130,246,0.2), 0 0 15px rgba(59,130,246,0.3); }
+            33% { border-color: #ec4899; box-shadow: inset 0 0 20px rgba(236,72,153,0.2), 0 0 15px rgba(236,72,153,0.3); }
+            50% { border-color: #10b981; box-shadow: inset 0 0 20px rgba(16,185,129,0.2), 0 0 15px rgba(16,185,129,0.3); }
+            66% { border-color: #8b5cf6; box-shadow: inset 0 0 20px rgba(139,92,246,0.2), 0 0 15px rgba(139,92,246,0.3); }
+            83% { border-color: #f97316; box-shadow: inset 0 0 20px rgba(249,115,22,0.2), 0 0 15px rgba(249,115,22,0.3); }
+            100% { border-color: #D4AF37; box-shadow: inset 0 0 20px rgba(212,175,55,0.2), 0 0 15px rgba(212,175,55,0.3); }
+        }
+        .full-app-lighting {
+            animation: multiColorGlow 8s infinite ease-in-out;
+            border: 3px solid #D4AF37;
+        }
+        @keyframes welcomeBlink {
+            0%, 60% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 10px rgba(212,175,55,0.8)); }
+            61%, 100% { opacity: 0; transform: scale(0.95); filter: drop-shadow(0 0 0px rgba(0,0,0,0)); }
+        }
+        .welcome-lighting-anim {
+            animation: welcomeBlink 5s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-luxury-gold selection:text-black overflow-x-hidden">
+
+    <!-- Kill Switch Screen Overlay -->
+    <div id="killSwitchScreen" class="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center p-6 text-center hidden">
+        <div class="w-20 h-20 rounded-full bg-red-900/30 border-2 border-red-500 flex items-center justify-center mb-6 animate-pulse">
+            <i class="fa-solid fa-triangle-exclamation text-red-500 text-3xl"></i>
+        </div>
+        <h1 class="text-3xl font-cinzel font-bold text-red-500 mb-2">SYSTEM TEMPORARILY SUSPENDED</h1>
+        <p class="text-gray-400 max-w-md">Royal Elite services are currently offline across Pakistan due to scheduled regional maintenance or security updates. Please try again later.</p>
+    </div>
+
+    <!-- Toast Notification System -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4"></div>
+
+    <!-- App Container with 4-Side Full Lighting -->
+    <div id="appContainer" class="flex-1 max-w-md w-full mx-auto flex flex-col relative pb-24 full-app-lighting shadow-2xl bg-luxury-darkBg overflow-x-hidden">
+        
+        <!-- HEADER -->
+        <header id="mainHeader" class="px-4 py-3 flex items-center justify-between border-b border-luxury-border bg-luxury-card/90 backdrop-blur-md sticky top-0 z-30 hidden">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="handleLogoTap()">
+                <div class="w-9 h-9 rounded-full gold-gradient-bg flex items-center justify-center text-black font-bold font-cinzel text-lg shadow-lg">RE</div>
+                <div>
+                    <h1 class="font-cinzel font-bold text-lg gold-gradient-text tracking-wide leading-tight">ROYAL ELITE</h1>
+                    <p class="text-[10px] text-gray-400 tracking-wider">PREMIER INVESTMENT</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="switchTab('deposite')" class="px-3 py-1.5 rounded-lg gold-gradient-bg text-black font-semibold text-xs shadow-md flex items-center gap-1.5">
+                    <i class="fa-solid fa-wallet"></i> Deposit
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT VIEW -->
+        <main id="mainContent" class="flex-1 flex flex-col overflow-y-auto overflow-x-hidden">
+            <div class="flex-1 flex items-center justify-center p-6 text-center">
+                <div class="animate-pulse space-y-3">
+                    <div class="w-12 h-12 rounded-full gold-gradient-bg mx-auto flex items-center justify-center text-black font-bold text-xl"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                    <p class="text-xs text-luxury-gold font-cinzel">Loading Royal Elite...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- BOTTOM NAVIGATION BAR -->
+        <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-luxury-card/95 backdrop-blur-lg border-t border-luxury-border px-2 py-2 flex justify-around items-center z-30 hidden shadow-2xl">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 text-luxury-gold transition-all duration-200">
+                <i class="fa-solid fa-house-chimney text-lg"></i>
+                <span class="text-[10px] font-medium">Dashboard</span>
+            </button>
+            <button onclick="switchTab('plans')" id="nav-plans" class="flex flex-col items-center gap-1 text-gray-400 hover:text-luxury-gold transition-all duration-200">
+                <i class="fa-solid fa-gem text-lg"></i>
+                <span class="text-[10px] font-medium">Plans</span>
+            </button>
+            <button onclick="switchTab('deposite')" id="nav-deposite" class="flex flex-col items-center gap-1 text-gray-400 hover:text-luxury-gold transition-all duration-200">
+                <i class="fa-solid fa-wallet text-lg"></i>
+                <span class="text-[10px] font-medium">Deposit</span>
+            </button>
+            <button onclick="switchTab('withdraw')" id="nav-withdraw" class="flex flex-col items-center gap-1 text-gray-400 hover:text-luxury-gold transition-all duration-200">
+                <i class="fa-solid fa-money-bill-transfer text-lg"></i>
+                <span class="text-[10px] font-medium">Withdraw</span>
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center gap-1 text-gray-400 hover:text-luxury-gold transition-all duration-200">
+                <i class="fa-solid fa-user-shield text-lg"></i>
+                <span class="text-[10px] font-medium">Profile</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ADMIN PASSCODE MODAL -->
+    <div id="adminPassModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="luxury-card w-full max-w-xs rounded-2xl p-6 text-center relative full-app-lighting">
+            <button onclick="closeAdminPassModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <div class="w-12 h-12 rounded-full gold-gradient-bg mx-auto flex items-center justify-center text-black text-xl mb-3"><i class="fa-solid fa-lock"></i></div>
+            <h3 class="font-cinzel font-bold text-lg gold-gradient-text mb-1">SECURE ADMIN ACCESS</h3>
+            <p class="text-xs text-gray-400 mb-4">Enter passcode for Owner or Admin roles</p>
+            <input type="password" id="adminPassInput" placeholder="Enter Passcode" class="luxury-input w-full px-4 py-2.5 rounded-xl text-center text-lg tracking-widest mb-4">
+            <button onclick="verifyAdminPasscode()" class="w-full py-2.5 gold-gradient-bg text-black font-bold rounded-xl shadow-lg">Authenticate</button>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN SLIP IMAGE MODAL -->
+    <div id="slipModal" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 hidden">
+        <button onclick="document.getElementById('slipModal').classList.add('hidden')" class="absolute top-5 right-5 text-gray-400 hover:text-white text-2xl z-50 bg-black/50 w-10 h-10 rounded-full flex items-center justify-center border border-luxury-border"><i class="fa-solid fa-xmark"></i></button>
+        <p class="text-xs text-luxury-gold mb-2 font-cinzel font-bold uppercase tracking-wider">Transaction Slip Preview</p>
+        <div class="overflow-auto max-h-[80vh] max-w-full rounded-2xl border border-luxury-border p-2 bg-luxury-darkBg">
+            <img id="fullSlipImg" src="" class="max-w-full rounded-xl object-contain mx-auto" alt="Full Slip">
+        </div>
+    </div>
+
+    <!-- FIREBASE & APP CORE SCRIPT -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDBIeNxhhhBTWWL8XA1CZ9UnBWb0XdcUcY",
+            authDomain: "royal-elite-41bbe.firebaseapp.com",
+            databaseURL: "https://royal-elite-41bbe-default-rtdb.firebaseio.com",
+            projectId: "royal-elite-41bbe",
+            storageBucket: "royal-elite-41bbe.firebasestorage.app",
+            messagingSenderId: "736773142474",
+            appId: "1:736773142474:web:7e65410d2f5d98469d4133",
+            measurementId: "G-744K7GTTDE"
+        };
+
+        let rtdb = null;
+        try {
+            if (typeof firebase !== 'undefined') {
+                firebase.initializeApp(firebaseConfig);
+                rtdb = firebase.database();
+            }
+        } catch(e) {
+            console.error("Firebase init error:", e);
+        }
+
+        const LAUNCH_DATE = "14 November 2026";
+        const MASTER_REF = "139722";
+        
+        let logoTapCount = 0;
+        let logoTapTimer = null;
+        let timerInterval = null;
+
+        let db = {
+            killSwitch: false,
+            users: [],
+            currentUser: null,
+            deposits: [],
+            withdrawals: [],
+            chats: {},
+            settings: {
+                inviteLink: window.location.origin && window.location.protocol !== 'file:' ? window.location.origin + window.location.pathname : 'https://royalelite.app',
+                appDownloadLink: "https://www.mediafire.com/file/royal_elite_v1.apk/file"
+            }
+        };
+
+        try {
+            const savedUser = localStorage.getItem('re_currentUser');
+            if (savedUser) db.currentUser = JSON.parse(savedUser);
+        } catch(e) {}
+
+        const PLANS_DATA = [
+            { price: 300, daily: 30, duration: 60, totalReturn: 1800 },
+            { price: 500, daily: 50, duration: 60, totalReturn: 3000 },
+            { price: 750, daily: 75, duration: 60, totalReturn: 4500 },
+            { price: 1000, daily: 100, duration: 60, totalReturn: 6000 },
+            { price: 1500, daily: 150, duration: 60, totalReturn: 9000 },
+            { price: 2000, daily: 200, duration: 60, totalReturn: 12000 },
+            { price: 2500, daily: 250, duration: 60, totalReturn: 15000 },
+            { price: 3000, daily: 300, duration: 60, totalReturn: 18000 },
+            { price: 3500, daily: 350, duration: 60, totalReturn: 21000 },
+            { price: 4000, daily: 400, duration: 60, totalReturn: 24000 },
+            { price: 4500, daily: 450, duration: 60, totalReturn: 27000 },
+            { price: 5000, daily: 500, duration: 60, totalReturn: 30000 }
+        ];
+
+        function initFirebaseSync() {
+            if (!rtdb) return;
+            try {
+                rtdb.ref('royal_elite').on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        db.killSwitch = data.killSwitch || false;
+                        db.users = data.users || [];
+                        db.deposits = data.deposits || [];
+                        db.withdrawals = data.withdrawals || [];
+                        db.chats = data.chats || {};
+                        if (data.settings) db.settings = data.settings;
+
+                        if (db.killSwitch) {
+                            document.getElementById('killSwitchScreen').classList.remove('hidden');
+                            return;
+                        } else {
+                            document.getElementById('killSwitchScreen').classList.add('hidden');
+                        }
+
+                        if (db.currentUser) {
+                            const updatedUser = db.users.find(u => u.mob === db.currentUser.mob);
+                            if (updatedUser) {
+                                if (updatedUser.status === 'banned') {
+                                    showToast("Account Banned", "Your account has been restricted.", "error");
+                                    handleLogout();
+                                    return;
+                                }
+                                db.currentUser = updatedUser;
+                                try { localStorage.setItem('re_currentUser', JSON.stringify(db.currentUser)); } catch(e){}
+                            }
+                        }
+
+                        const activeTab = window.currentActiveTab || 'dashboard';
+                        if (db.currentUser) {
+                            switchTab(activeTab, true);
+                        }
+                    }
+                });
+            } catch(e) {
+                console.error("Sync error:", e);
+            }
+        }
+
+        function pushToCloud() {
+            if (!rtdb) return;
+            try {
+                rtdb.ref('royal_elite').set({
+                    killSwitch: db.killSwitch,
+                    users: db.users,
+                    deposits: db.deposits,
+                    withdrawals: db.withdrawals,
+                    chats: db.chats,
+                    settings: db.settings
+                });
+            } catch(e) {
+                console.error("Push error:", e);
+            }
+        }
+
+        function saveData() {
+            if (db.currentUser) {
+                try { localStorage.setItem('re_currentUser', JSON.stringify(db.currentUser)); } catch(e){}
+            }
+            pushToCloud();
+        }
+
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if(!container) return;
+            const toast = document.createElement('div');
+            let borderCol = type === 'success' ? 'border-luxury-gold' : 'border-red-500';
+            let icon = type === 'success' ? 'fa-circle-check text-luxury-gold' : 'fa-circle-exclamation text-red-500';
+            
+            toast.className = `luxury-card p-4 rounded-xl border ${borderCol} shadow-2xl flex items-start gap-3 pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <div class="text-xl mt-0.5"><i class="fa-solid ${icon}"></i></div>
+                <div class="flex-1">
+                    <h4 class="font-bold text-sm text-white">${title}</h4>
+                    <p class="text-xs text-gray-300">${message}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-y-2', 'opacity-0'); }, 50);
+            setTimeout(() => { 
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+
+        function handleLogoTap() {
+            logoTapCount++;
+            clearTimeout(logoTapTimer);
+            if (logoTapCount >= 5) {
+                logoTapCount = 0;
+                openAdminPassModal();
+            } else {
+                logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1500);
+            }
+        }
+
+        function openAdminPassModal() {
+            document.getElementById('adminPassInput').value = '';
+            document.getElementById('adminPassModal').classList.remove('hidden');
+        }
+
+        function closeAdminPassModal() {
+            document.getElementById('adminPassModal').classList.add('hidden');
+        }
+
+        function verifyAdminPasscode() {
+            const pass = document.getElementById('adminPassInput').value.trim();
+            let matchedRole = null;
+
+            if (pass === 'sara123') matchedRole = 'owner';
+            else if (pass === '1122') matchedRole = 'admin1';
+            else if (pass === '2233') matchedRole = 'admin2';
+            else if (pass === '3344') matchedRole = 'admin3';
+
+            if (matchedRole) {
+                closeAdminPassModal();
+                showToast("Admin Verified", `Welcome, ${matchedRole.toUpperCase()}`);
+                renderAdminPanel(matchedRole);
+            } else {
+                showToast("Access Denied", "Incorrect Admin Passcode!", "error");
+            }
+        }
+
+        function initApp() {
+            if (rtdb) {
+                rtdb.ref('royal_elite').once('value').then((snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        db.killSwitch = data.killSwitch || false;
+                        db.users = data.users || [];
+                        db.deposits = data.deposits || [];
+                        db.withdrawals = data.withdrawals || [];
+                        db.chats = data.chats || {};
+                        if (data.settings) db.settings = data.settings;
+                    }
+                    initFirebaseSync();
+                    finalizeAppInit();
+                }).catch(() => {
+                    initFirebaseSync();
+                    finalizeAppInit();
+                });
+            } else {
+                finalizeAppInit();
+            }
+        }
+
+        function finalizeAppInit() {
+            if (db.killSwitch) {
+                document.getElementById('killSwitchScreen').classList.remove('hidden');
+                return;
+            }
+
+            if (db.currentUser) {
+                const found = db.users.find(u => u.mob === db.currentUser.mob);
+                if (found && found.status !== 'banned') {
+                    db.currentUser = found;
+                    document.getElementById('mainHeader').classList.remove('hidden');
+                    document.getElementById('bottomNav').classList.remove('hidden');
+                    switchTab('dashboard');
+                    return;
+                }
+            }
+            showAuthView('login');
+        }
+
+        function showAuthView(type) {
+            document.getElementById('mainHeader').classList.add('hidden');
+            document.getElementById('bottomNav').classList.add('hidden');
+            const main = document.getElementById('mainContent');
+            
+            let refCode = MASTER_REF;
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('ref')) refCode = urlParams.get('ref');
+            } catch(e){}
+
+            if (type === 'login') {
+                main.innerHTML = `
+                    <div class="flex-1 flex flex-col justify-center px-6 py-12">
+                        <div class="text-center mb-8">
+                            <div class="w-20 h-20 rounded-full gold-gradient-bg mx-auto flex items-center justify-center text-black font-cinzel font-bold text-3xl shadow-2xl full-app-lighting mb-4 cursor-pointer" onclick="handleLogoTap()">RE</div>
+                            <h2 class="font-cinzel font-bold text-2xl gold-gradient-text">ROYAL ELITE</h2>
+                            <p class="text-xs text-gray-400 mt-1">Enter your credentials to access your account</p>
+                        </div>
+                        <div class="luxury-card p-6 rounded-2xl shadow-xl space-y-4">
+                            <div>
+                                <label class="text-xs text-gray-300 font-medium mb-1 block">Mobile Number</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-3 text-luxury-gold"><i class="fa-solid fa-phone"></i></span>
+                                    <input type="tel" id="loginMob" placeholder="03XXXXXXXXX" class="luxury-input w-full pl-10 pr-4 py-2.5 rounded-xl text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-300 font-medium mb-1 block">Password</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-3 text-luxury-gold"><i class="fa-solid fa-lock"></i></span>
+                                    <input type="password" id="loginPass" placeholder="••••••••" class="luxury-input w-full pl-10 pr-10 py-2.5 rounded-xl text-sm">
+                                    <button onclick="togglePassword('loginPass', this)" class="absolute right-3 top-3 text-gray-400 hover:text-luxury-gold"><i class="fa-solid fa-eye"></i></button>
+                                </div>
+                            </div>
+                            <button onclick="handleLogin()" class="w-full py-3 gold-gradient-bg text-black font-bold rounded-xl shadow-lg mt-2">Login Account</button>
+                        </div>
+                        <div class="text-center mt-6">
+                            <p class="text-xs text-gray-400">Don't have an account? <button onclick="showAuthView('register')" class="text-luxury-gold font-bold underline">Create Account</button></p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                main.innerHTML = `
+                    <div class="flex-1 flex flex-col justify-center px-6 py-8">
+                        <div class="text-center mb-6">
+                            <div class="w-16 h-16 rounded-full gold-gradient-bg mx-auto flex items-center justify-center text-black font-cinzel font-bold text-2xl shadow-2xl full-app-lighting mb-3 cursor-pointer" onclick="handleLogoTap()">RE</div>
+                            <h2 class="font-cinzel font-bold text-xl gold-gradient-text">CREATE ACCOUNT</h2>
+                            <p class="text-xs text-gray-400 mt-1">Join the premier investment platform</p>
+                        </div>
+                        <div class="luxury-card p-5 rounded-2xl shadow-xl space-y-3.5">
+                            <div>
+                                <label class="text-xs text-gray-300 font-medium mb-1 block">Full Name</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-3 text-luxury-gold"><i class="fa-solid fa-user"></i></span>
+                                    <input type="text" id="regName" placeholder="Enter Full Name" class="luxury-input w-full pl-10 pr-4 py-2.5 rounded-xl text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-300 font-medium mb-1 block">Mobile Number</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-3 text-luxury-gold"><i class="fa-solid fa-phone"></i></span>
+                                    <input type="tel" id="regMob" placeholder="03XXXXXXXXX" class="luxury-input w-full pl-10 pr-4 py-2.5 rounded-xl text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-300 font-medium mb-1 block">Password</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-3 text-luxury-gold"><i class="fa-solid fa-lock"></i></span>
+                                    <input type="password" id="regPass" placeholder="••••••••" class="luxury-input w-full pl-10 pr-10 py-2.5 rounded-xl text-sm">
+                                    <button onclick="togglePassword('regPass', this)" class="absolute right-3 top-3 text-gray-400 hover:text-luxury-gold"><i class="fa-solid fa-eye"></i></button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-300 font-medium mb-1 block">Confirm Password</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-3 text-luxury-gold"><i class="fa-solid fa-lock"></i></span>
+                                    <input type="password" id="regCpass" placeholder="••••••••" class="luxury-input w-full pl-10 pr-10 py-2.5 rounded-xl text-sm">
+                                    <button onclick="togglePassword('regCpass', this)" class="absolute right-3 top-3 text-gray-400 hover:text-luxury-gold"><i class="fa-solid fa-eye"></i></button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-300 font-medium mb-1 block">Invite Code</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-3 text-luxury-gold"><i class="fa-solid fa-ticket"></i></span>
+                                    <input type="text" id="regRef" value="${refCode}" class="luxury-input w-full pl-10 pr-4 py-2.5 rounded-xl text-sm">
+                                </div>
+                            </div>
+                            <button onclick="handleRegister()" class="w-full py-3 gold-gradient-bg text-black font-bold rounded-xl shadow-lg mt-2">Register Account</button>
+                        </div>
+                        <div class="text-center mt-5">
+                            <p class="text-xs text-gray-400">Already registered? <button onclick="showAuthView('login')" class="text-luxury-gold font-bold underline">Login Here</button></p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function togglePassword(fieldId, btn) {
+            const input = document.getElementById(fieldId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+            } else {
+                input.type = 'password';
+                btn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+            }
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const mob = document.getElementById('regMob').value.trim();
+            const pass = document.getElementById('regPass').value.trim();
+            const cpass = document.getElementById('regCpass').value.trim();
+            const ref = document.getElementById('regRef').value.trim() || MASTER_REF;
+
+            if (!name || !mob || !pass || !cpass) {
+                showToast("Validation Error", "Please fill in all required fields.", "error");
+                return;
+            }
+            if (pass !== cpass) {
+                showToast("Password Mismatch", "Passwords do not match.", "error");
+                return;
+            }
+            if (db.users.find(u => u.mob === mob)) {
+                showToast("Account Exists", "This mobile number is already registered.", "error");
+                return;
+            }
+
+            let role = 'user';
+            let fixedInvite = MASTER_REF;
+            if (mob === '03416711193' || (name.toLowerCase() === 'sara' && pass === 'sara123')) {
+                role = 'owner'; fixedInvite = MASTER_REF;
+            }
+
+            const newUser = {
+                id: 'USER_' + Math.floor(100000 + Math.random() * 900000),
+                name,
+                mob,
+                pass,
+                refCode: fixedInvite,
+                referredBy: ref,
+                balance: 0,
+                dailyEarning: 0,
+                totalEarning: 0,
+                activePlan: null,
+                planBuyTime: null,
+                lastClaimTime: null,
+                referralBonusGiven: false, // 20% deposit bonus tracker (1 time fix)
+                role,
+                status: 'active'
+            };
+
+            db.users.push(newUser);
+            db.currentUser = newUser;
+            saveData();
+
+            try {
+                confetti({
+                    particleCount: 120,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#D4AF37', '#F3E5AB', '#AA771C', '#FFFFFF']
+                });
+            } catch(e){}
+
+            document.getElementById('mainHeader').classList.remove('hidden');
+            document.getElementById('bottomNav').classList.remove('hidden');
+            switchTab('dashboard');
+        }
+
+        function handleLogin() {
+            const mob = document.getElementById('loginMob').value.trim();
+            const pass = document.getElementById('loginPass').value.trim();
+
+            if (!mob || !pass) {
+                showToast("Validation Error", "Please enter mobile number and password.", "error");
+                return;
+            }
+
+            const user = db.users.find(u => u.mob === mob && u.pass === pass);
+            if (!user) {
+                showToast("Login Failed", "Invalid mobile number or password.", "error");
+                return;
+            }
+
+            if (user.status === 'banned') {
+                showToast("Account Banned", "Your account has been restricted.", "error");
+                return;
+            }
+
+            db.currentUser = user;
+            saveData();
+
+            document.getElementById('mainHeader').classList.remove('hidden');
+            document.getElementById('bottomNav').classList.remove('hidden');
+            switchTab('dashboard');
+        }
+
+        function handleLogout() {
+            db.currentUser = null;
+            try { localStorage.removeItem('re_currentUser'); } catch(e){}
+            document.getElementById('mainHeader').classList.add('hidden');
+            document.getElementById('bottomNav').classList.add('hidden');
+            showAuthView('login');
+            showToast("Logged Out", "You have been securely logged out.");
+        }
+
+        function switchTab(tabName, skipScroll = false) {
+            window.currentActiveTab = tabName;
+            if (timerInterval) clearInterval(timerInterval);
+
+            ['dashboard', 'plans', 'deposite', 'withdraw', 'profile'].forEach(t => {
+                const btn = document.getElementById(`nav-${t}`);
+                if (btn) {
+                    if (t === tabName) {
+                        btn.className = "flex flex-col items-center gap-1 text-luxury-gold transition-all duration-200 scale-105";
+                    } else {
+                        btn.className = "flex flex-col items-center gap-1 text-gray-400 hover:text-luxury-gold transition-all duration-200";
+                    }
+                }
+            });
+
+            const main = document.getElementById('mainContent');
+            if (!skipScroll) {
+                try { main.scrollTop = 0; } catch(e){}
+            }
+
+            if (tabName === 'dashboard') renderDashboard(main);
+            else if (tabName === 'plans') renderPlans(main);
+            else if (tabName === 'deposite') renderDeposit(main);
+            else if (tabName === 'withdraw') renderWithdraw(main);
+            else if (tabName === 'profile') renderProfile(main);
+        }
+
+        // --- 1. DASHBOARD ---
+        function renderDashboard(container) {
+            const user = db.currentUser;
+            if (!user) return;
+            
+            container.innerHTML = `
+                <div class="p-4 space-y-4">
+                    <!-- Welcome Lighting Name Box (3s show, 2s hide) -->
+                    <div class="luxury-card rounded-2xl p-4 text-center full-app-lighting welcome-lighting-anim">
+                        <span class="text-[10px] uppercase tracking-widest text-luxury-gold font-bold">Welcome Portal</span>
+                        <h2 class="font-cinzel font-bold text-xl gold-gradient-text mt-0.5">Welcome, ${user.name}</h2>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-widest text-luxury-gold font-bold">Launch Date</span>
+                            <h4 class="font-cinzel font-bold text-white text-sm">${LAUNCH_DATE}</h4>
+                        </div>
+                        <a href="${db.settings.appDownloadLink}" target="_blank" class="px-4 py-2 rounded-xl gold-gradient-bg text-black font-bold text-xs shadow-lg flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> App Download
+                        </a>
+                    </div>
+
+                    <!-- Customer Service Section -->
+                    <div class="luxury-card rounded-2xl p-4">
+                        <h3 class="font-cinzel font-bold text-sm gold-gradient-text mb-3 flex items-center justify-between">
+                            <span><i class="fa-solid fa-headset mr-2"></i>Customer Service Rooms</span>
+                            <span class="text-[10px] text-gray-400">Anonymous & Secure</span>
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="openChatRoom('owner', '👑 Owner')" class="p-3 rounded-xl bg-luxury-darkBg border border-luxury-border hover:border-luxury-gold flex items-center justify-between text-left transition-all">
+                                <div>
+                                    <p class="font-bold text-xs text-white">👑 Owner</p>
+                                    <p class="text-[10px] text-luxury-gold">Direct Support</p>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                            </button>
+                            <button onclick="openChatRoom('admin1', '🛡️ Admin 1')" class="p-3 rounded-xl bg-luxury-darkBg border border-luxury-border hover:border-luxury-gold flex items-center justify-between text-left transition-all">
+                                <div>
+                                    <p class="font-bold text-xs text-white">🛡️ Admin 1</p>
+                                    <p class="text-[10px] text-luxury-gold">Support Desk</p>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                            </button>
+                            <button onclick="openChatRoom('admin2', '🛡️ Admin 2')" class="p-3 rounded-xl bg-luxury-darkBg border border-luxury-border hover:border-luxury-gold flex items-center justify-between text-left transition-all">
+                                <div>
+                                    <p class="font-bold text-xs text-white">🛡️ Admin 2</p>
+                                    <p class="text-[10px] text-luxury-gold">Support Desk</p>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                            </button>
+                            <button onclick="openChatRoom('admin3', '🛡️ Admin 3')" class="p-3 rounded-xl bg-luxury-darkBg border border-luxury-border hover:border-luxury-gold flex items-center justify-between text-left transition-all">
+                                <div>
+                                    <p class="font-bold text-xs text-white">🛡️ Admin 3</p>
+                                    <p class="text-[10px] text-luxury-gold">Support Desk</p>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Active Plan & Balance Card with Colorful Lighting -->
+                    <div class="luxury-card rounded-2xl p-5 relative overflow-hidden full-app-lighting">
+                        <div class="absolute -right-6 -bottom-6 text-luxury-gold/10 text-9xl font-cinzel font-bold pointer-events-none">RE</div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <span class="text-[10px] tracking-widest text-luxury-gold font-bold uppercase">Active Investment Plan</span>
+                                <h2 class="font-cinzel font-bold text-xl text-white">${user.activePlan ? 'Rs. ' + user.activePlan.price + ' Plan Active' : 'No Active Plan'}</h2>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-luxury-gold/20 text-luxury-gold text-xs font-bold border border-luxury-gold/30">${user.activePlan ? 'Active (60 Days)' : 'Inactive'}</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 py-3 border-y border-luxury-border mb-4 text-center">
+                            <div>
+                                <p class="text-[10px] text-gray-400">Total Available</p>
+                                <p class="font-bold text-sm text-white">Rs. ${user.balance.toLocaleString()}</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-400">Daily Earning</p>
+                                <p class="font-bold text-sm text-luxury-gold">Rs. ${user.dailyEarning}</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-400">Total Earning</p>
+                                <p class="font-bold text-sm text-white">Rs. ${(user.activePlan ? user.activePlan.totalReturn : 0).toLocaleString()}</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <span id="timerDisplayText" class="text-xs text-gray-400"><i class="fa-regular fa-clock mr-1"></i> Calculating timer...</span>
+                                <span class="text-xs text-luxury-gold font-medium">Daily ROI</span>
+                            </div>
+                            <button id="claimBtnElem" onclick="claimDailyEarning()" disabled class="w-full py-3 rounded-xl font-bold text-sm shadow-xl transition-all bg-gray-800 text-gray-500 cursor-not-allowed border border-gray-700">
+                                ${user.activePlan ? 'Claim Locked (Timer Active)' : 'Buy a Plan to Start Earning'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Invite & Referral Section -->
+                    <div class="luxury-card rounded-2xl p-5">
+                        <h3 class="font-cinzel font-bold text-sm gold-gradient-text mb-2"><i class="fa-solid fa-users-rectangle mr-2"></i>Invite & Earn 20% Deposit Bonus</h3>
+                        <p class="text-xs text-gray-400 mb-3">Share your referral link. Earn a one-time 20% bonus on your invitee's first approved deposit.</p>
+                        
+                        <div class="flex items-center gap-2 mb-3">
+                            <input type="text" id="inviteLinkInput" readonly value="${db.settings.inviteLink}?ref=${user.refCode}" class="luxury-input flex-1 px-3 py-2 rounded-xl text-xs">
+                            <button onclick="copyInviteLink()" class="px-4 py-2 rounded-xl gold-gradient-bg text-black font-bold text-xs shadow-lg"><i class="fa-solid fa-copy mr-1"></i> Copy</button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <a href="https://api.whatsapp.com/send?text=${encodeURIComponent('Join Royal Elite Investment Platform and earn daily profits! Use my link: ' + db.settings.inviteLink + '?ref=' + user.refCode)}" target="_blank" class="py-2 rounded-xl bg-[#25D366]/20 border border-[#25D366]/40 text-[#25D366] font-bold text-xs flex items-center justify-center gap-1.5">
+                                <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+                            </a>
+                            <a href="https://t.me/share/url?url=${encodeURIComponent(db.settings.inviteLink + '?ref=' + user.refCode)}&text=${encodeURIComponent('Join Royal Elite Investment Platform!')}" target="_blank" class="py-2 rounded-xl bg-[#0088cc]/20 border border-[#0088cc]/40 text-[#0088cc] font-bold text-xs flex items-center justify-center gap-1.5">
+                                <i class="fa-brands fa-telegram text-sm"></i> Telegram
+                            </a>
+                            <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(db.settings.inviteLink + '?ref=' + user.refCode)}" target="_blank" class="py-2 rounded-xl bg-[#1877F2]/20 border border-[#1877F2]/40 text-[#1877F2] font-bold text-xs flex items-center justify-center gap-1.5">
+                                <i class="fa-brands fa-facebook text-sm"></i> Facebook
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (user.activePlan) {
+                startContinuousTimer(user);
+            }
+        }
+
+        function startContinuousTimer(user) {
+            const twentyFourHours = 24 * 60 * 60 * 1000;
+            
+            function updateTick() {
+                const timerElem = document.getElementById('timerDisplayText');
+                const btnElem = document.getElementById('claimBtnElem');
+                if (!timerElem || !btnElem) return;
+
+                if (!user.lastClaimTime) {
+                    timerElem.innerHTML = `<i class="fa-regular fa-clock mr-1 text-luxury-gold"></i> Day 1 Earnings Ready!`;
+                    btnElem.disabled = false;
+                    btnElem.className = "w-full py-3 rounded-xl font-bold text-sm shadow-xl transition-all gold-gradient-bg text-black cursor-pointer";
+                    btnElem.innerText = "Claim Daily Earnings (Rs. 30)";
+                    return;
+                }
+
+                const now = new Date().getTime();
+                const lastClaim = new Date(user.lastClaimTime).getTime();
+                const diff = now - lastClaim;
+
+                if (diff >= twentyFourHours) {
+                    timerElem.innerHTML = `<i class="fa-regular fa-clock mr-1 text-luxury-gold"></i> Available Now`;
+                    btnElem.disabled = false;
+                    btnElem.className = "w-full py-3 rounded-xl font-bold text-sm shadow-xl transition-all gold-gradient-bg text-black cursor-pointer";
+                    btnElem.innerText = "Claim Daily Earnings";
+                } else {
+                    const remaining = twentyFourHours - diff;
+                    const hours = Math.floor(remaining / (1000 * 60 * 60));
+                    const mins = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+                    const secs = Math.floor((remaining % (1000 * 60)) / 1000);
+                    
+                    timerElem.innerHTML = `<i class="fa-regular fa-clock mr-1"></i> ${hours}h ${mins}m ${secs}s remaining`;
+                    btnElem.disabled = true;
+                    btnElem.className = "w-full py-3 rounded-xl font-bold text-sm shadow-xl transition-all bg-gray-800 text-gray-500 cursor-not-allowed border border-gray-700";
+                    btnElem.innerText = "Claim Locked (Timer Active)";
+                }
+            }
+
+            updateTick();
+            timerInterval = setInterval(updateTick, 1000);
+        }
+
+        function claimDailyEarning() {
+            const user = db.currentUser;
+            if (!user.activePlan) return;
+
+            const twentyFourHours = 24 * 60 * 60 * 1000;
+            const now = new Date().getTime();
+
+            const canClaimNow = !user.lastClaimTime || (now - new Date(user.lastClaimTime).getTime() >= twentyFourHours);
+
+            if (canClaimNow) {
+                user.balance += user.dailyEarning;
+                user.totalEarning += user.dailyEarning;
+                user.lastClaimTime = new Date().toISOString();
+
+                const idx = db.users.findIndex(u => u.mob === user.mob);
+                if (idx !== -1) db.users[idx] = user;
+
+                saveData();
+                showToast("Claim Successful", `Rs. ${user.dailyEarning} added to your available balance!`);
+                renderDashboard(document.getElementById('mainContent'));
+            } else {
+                showToast("Timer Active", "You can only claim once every 24 hours.", "error");
+            }
+        }
+
+        function copyInviteLink() {
+            const input = document.getElementById('inviteLinkInput');
+            try {
+                input.select();
+                navigator.clipboard.writeText(input.value);
+                showToast("Copied", "Invite link copied to clipboard!");
+            } catch(e) {
+                showToast("Copied", "Invite link ready!");
+            }
+        }
+
+        // --- CHAT ROOM MODAL ---
+        function openChatRoom(staffRole, staffTitle) {
+            const user = db.currentUser;
+            const chatKey = `${user.id}_${staffRole}`;
+            if (!db.chats[chatKey]) db.chats[chatKey] = [];
+
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col max-w-md mx-auto';
+            modal.innerHTML = `
+                <div class="p-4 bg-luxury-card border-b border-luxury-border flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full gold-gradient-bg flex items-center justify-center text-black font-bold"><i class="fa-solid fa-headset"></i></div>
+                        <div>
+                            <h3 class="font-cinzel font-bold text-white text-sm">${staffTitle} Support</h3>
+                            <p class="text-[10px] text-green-400"><i class="fa-solid fa-circle text-[8px] mr-1"></i>Online</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="clearUserChat('${chatKey}')" class="px-3 py-1.5 rounded-lg bg-red-900/40 text-red-400 border border-red-500/30 text-xs font-bold"><i class="fa-solid fa-trash mr-1"></i>Clear</button>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+                <div id="chatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
+                <div class="p-3 bg-luxury-card border-t border-luxury-border flex items-center gap-2">
+                    <input type="text" id="chatInputMsg" placeholder="Type your message..." class="luxury-input flex-1 px-4 py-2.5 rounded-xl text-xs">
+                    <button onclick="sendUserChatMessage('${staffRole}', '${chatKey}')" class="px-4 py-2.5 gold-gradient-bg text-black font-bold rounded-xl text-xs shadow-lg"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            renderChatMessages(chatKey);
+        }
+
+        function renderChatMessages(chatKey) {
+            const box = document.getElementById('chatMessagesBox');
+            if (!box) return;
+            const messages = db.chats[chatKey] || [];
+            
+            if (messages.length === 0) {
+                box.innerHTML = `<div class="text-center py-8 text-gray-500 text-xs">No messages yet. Send a message to start conversation with support.</div>`;
+                return;
+            }
+
+            box.innerHTML = messages.map(m => {
+                let senderLabel = m.sender === 'user' ? 'You' : (m.senderName || 'Support Agent');
+                return `
+                    <div class="flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}">
+                        <span class="text-[9px] text-luxury-gold mb-0.5">${senderLabel}</span>
+                        <div class="max-w-[80%] p-3 rounded-2xl text-xs ${m.sender === 'user' ? 'gold-gradient-bg text-black rounded-br-none font-medium' : 'bg-luxury-card border border-luxury-border text-white rounded-bl-none'}">
+                            ${m.text}
+                        </div>
+                        <span class="text-[9px] text-gray-500 mt-1">${new Date(m.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                    </div>
+                `;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendUserChatMessage(staffRole, chatKey) {
+            const input = document.getElementById('chatInputMsg');
+            const text = input.value.trim();
+            if (!text) return;
+
+            if (!db.chats[chatKey]) db.chats[chatKey] = [];
+            db.chats[chatKey].push({ 
+                sender: 'user', 
+                senderMob: db.currentUser.mob,
+                senderName: db.currentUser.name, 
+                text, 
+                time: new Date().toISOString() 
+            });
+            saveData();
+            input.value = '';
+            renderChatMessages(chatKey);
+            showToast("Customer Service Alert", `New message sent to ${staffRole}`);
+        }
+
+        function clearUserChat(chatKey) {
+            if (confirm("Are you sure you want to clear your chat history?")) {
+                db.chats[chatKey] = [];
+                saveData();
+                renderChatMessages(chatKey);
+                showToast("Chat Cleared", "Your chat history has been cleared.");
+            }
+        }
+
+        // --- 2. PLANS ---
+        function renderPlans(container) {
+            const user = db.currentUser;
+            container.innerHTML = `
+                <div class="p-4 space-y-4">
+                    <div class="text-center mb-2">
+                        <h2 class="font-cinzel font-bold text-xl gold-gradient-text">LUXURY INVESTMENT PLANS</h2>
+                        <p class="text-xs text-gray-400">Select a 60-day portfolio tier to maximize your daily earnings</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        ${PLANS_DATA.map((p, idx) => {
+                            const isActivated = user.activePlan && user.activePlan.price === p.price;
+                            return `
+                                <div class="luxury-card rounded-2xl p-5 relative overflow-hidden full-app-lighting ${isActivated ? 'border-2 border-luxury-gold' : ''}">
+                                    <div class="absolute -right-4 -bottom-4 text-luxury-gold/5 text-8xl font-cinzel font-bold pointer-events-none">#${idx+1}</div>
+                                    <div class="flex justify-between items-center mb-3">
+                                        <h3 class="font-cinzel font-bold text-lg text-white">Plan Rs. ${p.price.toLocaleString()}</h3>
+                                        ${isActivated ? '<span class="px-3 py-1 rounded-full bg-luxury-gold text-black text-xs font-bold shadow-md animate-pulse">ACTIVATED</span>' : '<span class="px-3 py-1 rounded-full bg-luxury-gold/20 text-luxury-gold text-xs font-bold border border-luxury-gold/30">60 Days</span>'}
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 py-3 border-y border-luxury-border mb-4 text-center">
+                                        <div>
+                                            <p class="text-[10px] text-gray-400">Daily Profit</p>
+                                            <p class="font-bold text-sm text-luxury-gold">Rs. ${p.daily}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-[10px] text-gray-400">Total Return</p>
+                                            <p class="font-bold text-sm text-white">Rs. ${p.totalReturn}</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="buyPlan(${p.price}, ${p.daily}, ${p.totalReturn})" class="w-full py-2.5 ${isActivated ? 'bg-gray-800 text-luxury-gold border border-luxury-gold cursor-default' : 'gold-gradient-bg text-black'} font-bold rounded-xl shadow-lg text-xs">
+                                        ${isActivated ? 'Plan Already Active' : 'Activate Plan Rs. ' + p.price.toLocaleString()}
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function buyPlan(price, daily, totalReturn) {
+            const user = db.currentUser;
+            if (user.balance < price) {
+                showToast("Insufficient Balance", `You need Rs. ${price} in your available balance to activate this plan. Please deposit funds.`, "error");
+                return;
+            }
+
+            user.balance -= price;
+            user.activePlan = { price, daily, totalReturn };
+            user.dailyEarning = daily;
+            user.planBuyTime = new Date().toISOString();
+            user.lastClaimTime = null;
+
+            const idx = db.users.findIndex(u => u.mob === user.mob);
+            if (idx !== -1) db.users[idx] = user;
+
+            saveData();
+            showToast("Plan Activated", `Successfully activated Rs. ${price} investment plan! Claim your Day 1 earnings now.`);
+            switchTab('plans', true);
+        }
+
+        // --- 3. DEPOSIT ---
+        function renderDeposit(container) {
+            const user = db.currentUser;
+            const userDeposits = db.deposits.filter(d => d.userMob === user.mob);
+
+            container.innerHTML = `
+                <div class="p-4 space-y-4">
+                    <div class="text-center mb-2">
+                        <h2 class="font-cinzel font-bold text-xl gold-gradient-text">DEPOSIT FUNDS</h2>
+                        <p class="text-xs text-gray-400">Add funds securely via Easypaisa or JazzCash</p>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-5 space-y-4">
+                        <div>
+                            <label class="text-xs text-gray-300 font-medium mb-1.5 block">Official Deposit Account</label>
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-luxury-darkBg border border-luxury-border">
+                                <span class="font-bold text-sm text-white tracking-wider">03416711193</span>
+                                <button onclick="navigator.clipboard.writeText('03416711193'); showToast('Copied', 'Official number copied!');" class="px-3 py-1.5 rounded-lg gold-gradient-bg text-black font-bold text-xs">Copy Number</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-xs text-gray-300 font-medium mb-1.5 block">Select Wallet Method</label>
+                            <select id="depositMethod" class="luxury-input w-full px-4 py-2.5 rounded-xl text-xs">
+                                <option value="easypaisa">Easypaisa</option>
+                                <option value="jazzcash">JazzCash</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-xs text-gray-300 font-medium mb-1.5 block">Deposit Amount (Rs.)</label>
+                            <input type="number" id="depositAmount" placeholder="e.g. 1000" class="luxury-input w-full px-4 py-2.5 rounded-xl text-xs">
+                        </div>
+
+                        <div>
+                            <label class="text-xs text-gray-300 font-medium mb-1.5 block">Transaction Screenshot Slip</label>
+                            <input type="file" id="depositSlip" accept="image/*" class="luxury-input w-full px-4 py-2 rounded-xl text-xs file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-luxury-gold file:text-black">
+                        </div>
+
+                        <p class="text-[11px] text-luxury-gold bg-luxury-gold/10 p-3 rounded-xl border border-luxury-gold/20"><i class="fa-solid fa-circle-info mr-1"></i> Minimum approval time is 2 hours. Deposits are credited at 1x multiplier upon approval.</p>
+
+                        <button onclick="submitDeposit()" class="w-full py-3 gold-gradient-bg text-black font-bold rounded-xl shadow-lg text-sm">Submit Deposit Request</button>
+                    </div>
+
+                    <!-- Deposit History Folder -->
+                    <div class="luxury-card rounded-2xl p-5 space-y-3">
+                        <h3 class="font-cinzel font-bold text-sm gold-gradient-text">Deposit History</h3>
+                        <div class="space-y-2">
+                            ${userDeposits.length === 0 ? '<p class="text-xs text-gray-500 text-center py-4">No deposit history yet.</p>' : userDeposits.map(d => `
+                                <div class="p-3 rounded-xl bg-luxury-darkBg border border-luxury-border flex justify-between items-center text-xs">
+                                    <div>
+                                        <p class="font-bold text-white">Rs. ${d.amount} (${d.method.toUpperCase()})</p>
+                                        <p class="text-[10px] text-gray-400">Date: ${new Date(d.time).toLocaleDateString()}</p>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="openSlipModal('${d.slip}')" class="px-2 py-1 rounded bg-luxury-gold/20 text-luxury-gold text-[10px] font-bold">Slip</button>
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${d.status === 'success' ? 'bg-green-900/40 text-green-400 border border-green-500/30' : (d.status === 'rejected' ? 'bg-red-900/40 text-red-400 border border-red-500/30' : 'bg-yellow-900/40 text-yellow-400 border border-yellow-500/30')}">${d.status.toUpperCase()}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitDeposit() {
+            const method = document.getElementById('depositMethod').value;
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+            const slipInput = document.getElementById('depositSlip');
+
+            if (!amount || amount <= 0) {
+                showToast("Invalid Amount", "Please enter a valid deposit amount.", "error");
+                return;
+            }
+            if (slipInput.files.length === 0) {
+                showToast("Slip Required", "Please attach transaction screenshot slip to proceed.", "error");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const newDep = {
+                    id: 'DEP_' + Math.floor(1000 + Math.random() * 9000),
+                    userMob: db.currentUser.mob,
+                    userName: db.currentUser.name,
+                    method,
+                    amount,
+                    slip: e.target.result,
+                    status: 'pending',
+                    time: new Date().toISOString()
+                };
+
+                db.deposits.push(newDep);
+                saveData();
+                showToast("Deposit Submitted", "Your deposit request has been submitted successfully.");
+                switchTab('deposite', true);
+            };
+            reader.readAsDataURL(slipInput.files[0]);
+        }
+
+        // --- 4. WITHDRAW ---
+        function renderWithdraw(container) {
+            const user = db.currentUser;
+            const userWithdrawals = db.withdrawals.filter(w => w.userMob === user.mob);
+
+            container.innerHTML = `
+                <div class="p-4 space-y-4">
+                    <div class="text-center mb-2">
+                        <h2 class="font-cinzel font-bold text-xl gold-gradient-text">WITHDRAW FUNDS</h2>
+                        <p class="text-xs text-gray-400">Withdrawal fee is 20%. Minimum withdrawal is Rs. 200.</p>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-5 space-y-4">
+                        <div>
+                            <label class="text-xs text-gray-300 font-medium mb-1.5 block">Select Wallet Method</label>
+                            <select id="withdrawMethod" class="luxury-input w-full px-4 py-2.5 rounded-xl text-xs">
+                                <option value="easypaisa">Easypaisa</option>
+                                <option value="jazzcash">JazzCash</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-xs text-gray-300 font-medium mb-1.5 block">Withdraw Amount (Rs.)</label>
+                            <input type="number" id="withdrawAmount" oninput="calculateWithdrawFees(this.value)" placeholder="e.g. 1000" class="luxury-input w-full px-4 py-2.5 rounded-xl text-xs">
+                        </div>
+
+                        <div>
+                            <label class="text-xs text-gray-300 font-medium mb-1.5 block">Account Holder Name</label>
+                            <input type="text" id="withdrawHolder" placeholder="Enter Account Title" class="luxury-input w-full px-4 py-2.5 rounded-xl text-xs">
+                        </div>
+
+                        <div>
+                            <label class="text-xs text-gray-300 font-medium mb-1.5 block">Account Number</label>
+                            <input type="tel" id="withdrawAccountNum" placeholder="03XXXXXXXXX" class="luxury-input w-full px-4 py-2.5 rounded-xl text-xs">
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-luxury-darkBg border border-luxury-border space-y-2">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">Available Balance:</span>
+                                <span class="font-bold text-white">Rs. ${user.balance.toLocaleString()}</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">Withdrawal Fee (20%):</span>
+                                <span id="calcFee" class="font-bold text-red-400">Rs. 0</span>
+                            </div>
+                            <div class="flex justify-between text-xs pt-2 border-t border-luxury-border">
+                                <span class="text-luxury-gold font-bold">You Will Receive:</span>
+                                <span id="calcReceive" class="font-bold text-luxury-gold">Rs. 0</span>
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] text-gray-400"><i class="fa-solid fa-clock mr-1"></i> Processing time: Min 24 hours, Max 48 hours.</p>
+
+                        <button onclick="submitWithdraw()" class="w-full py-3 gold-gradient-bg text-black font-bold rounded-xl shadow-lg text-sm">Submit Withdrawal Request</button>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-5 space-y-3">
+                        <h3 class="font-cinzel font-bold text-sm gold-gradient-text">Withdrawal History</h3>
+                        <div class="space-y-2">
+                            ${userWithdrawals.length === 0 ? '<p class="text-xs text-gray-500 text-center py-4">No withdrawal history yet.</p>' : userWithdrawals.map(w => `
+                                <div class="p-3 rounded-xl bg-luxury-darkBg border border-luxury-border flex justify-between items-center text-xs">
+                                    <div>
+                                        <p class="font-bold text-white">Rs. ${w.amount} (${w.method.toUpperCase()})</p>
+                                        <p class="text-[10px] text-gray-400">Receive: Rs. ${w.receiveAmount} | Fee: Rs. ${w.fee}</p>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${w.status === 'success' ? 'bg-green-900/40 text-green-400 border border-green-500/30' : (w.status === 'rejected' ? 'bg-red-900/40 text-red-400 border border-red-500/30' : 'bg-yellow-900/40 text-yellow-400 border border-yellow-500/30')}">${w.status.toUpperCase()}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function calculateWithdrawFees(val) {
+            const amt = parseFloat(val) || 0;
+            const fee = amt * 0.20;
+            const receive = amt - fee;
+            const feeElem = document.getElementById('calcFee');
+            const recElem = document.getElementById('calcReceive');
+            if (feeElem) feeElem.innerText = `Rs. ${fee.toFixed(0)}`;
+            if (recElem) recElem.innerText = `Rs. ${receive.toFixed(0)}`;
+        }
+
+        function submitWithdraw() {
+            const method = document.getElementById('withdrawMethod').value;
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const holder = document.getElementById('withdrawHolder').value.trim();
+            const accNum = document.getElementById('withdrawAccountNum').value.trim();
+            const user = db.currentUser;
+
+            if (!amount || amount < 200) {
+                showToast("Invalid Amount", "Minimum withdrawal amount is Rs. 200.", "error");
+                return;
+            }
+            if (amount > user.balance) {
+                showToast("Insufficient Balance", "Amount exceeds your available balance.", "error");
+                return;
+            }
+            if (!holder || !accNum) {
+                showToast("Details Required", "Please enter account holder name and number.", "error");
+                return;
+            }
+
+            const fee = amount * 0.20;
+            const receiveAmount = amount - fee;
+            user.balance -= amount;
+
+            const newW = {
+                id: 'WDR_' + Math.floor(1000 + Math.random() * 9000),
+                userMob: user.mob,
+                userName: user.name,
+                method,
+                amount,
+                fee,
+                receiveAmount,
+                holder,
+                accNum,
+                status: 'pending',
+                time: new Date().toISOString()
+            };
+
+            db.withdrawals.push(newW);
+            const idx = db.users.findIndex(u => u.mob === user.mob);
+            if (idx !== -1) db.users[idx] = user;
+
+            saveData();
+            showToast("Withdrawal Submitted", "Withdrawal request submitted successfully.");
+            switchTab('withdraw', true);
+        }
+
+        // --- 5. PROFILE ---
+        function renderProfile(container) {
+            const user = db.currentUser;
+            container.innerHTML = `
+                <div class="p-4 space-y-4">
+                    <div class="text-center mb-2">
+                        <div class="w-20 h-20 rounded-full gold-gradient-bg mx-auto flex items-center justify-center text-black font-cinzel font-bold text-3xl shadow-xl full-app-lighting mb-3"><i class="fa-solid fa-user-shield"></i></div>
+                        <h2 class="font-cinzel font-bold text-xl text-white">${user.name}</h2>
+                        <p class="text-xs text-luxury-gold font-medium">${user.role.toUpperCase()}</p>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-5 space-y-4">
+                        <div class="flex justify-between items-center py-2 border-b border-luxury-border text-xs">
+                            <span class="text-gray-400">Mobile Number:</span>
+                            <span class="font-bold text-white">${user.mob}</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-luxury-border text-xs">
+                            <span class="text-gray-400">User ID:</span>
+                            <span class="font-bold text-white">${user.id}</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 text-xs">
+                            <span class="text-gray-400">Referral Code:</span>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-luxury-gold">${user.refCode}</span>
+                                <button onclick="navigator.clipboard.writeText('${user.refCode}'); showToast('Copied', 'Referral code copied!');" class="text-xs text-gray-400 hover:text-white"><i class="fa-solid fa-copy"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-5 space-y-3">
+                        <h3 class="font-cinzel font-bold text-sm gold-gradient-text">Account Management</h3>
+                        <button onclick="openChangePasswordModal()" class="w-full py-2.5 rounded-xl bg-luxury-darkBg border border-luxury-border text-white font-medium text-xs flex items-center justify-between px-4 hover:border-luxury-gold">
+                            <span><i class="fa-solid fa-key mr-2 text-luxury-gold"></i>Change Password</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                        </button>
+                        <button onclick="showAuthView('register')" class="w-full py-2.5 rounded-xl bg-luxury-darkBg border border-luxury-border text-white font-medium text-xs flex items-center justify-between px-4 hover:border-luxury-gold">
+                            <span><i class="fa-solid fa-user-plus mr-2 text-luxury-gold"></i>Create Another Account</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                        </button>
+                        <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-red-900/20 border border-red-500/40 text-red-400 font-bold text-xs flex items-center justify-center gap-2 shadow-lg mt-2">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout Account
+                        </button>
+                    </div>
+
+                    <div class="text-center pt-2">
+                        <p class="text-[10px] text-gray-500 cursor-pointer" onclick="handleLogoTap()">Royal Elite © 2026. All rights reserved.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openChangePasswordModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="luxury-card w-full max-w-xs rounded-2xl p-5 space-y-4 relative">
+                    <button onclick="this.closest('.fixed').remove()" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                    <h3 class="font-cinzel font-bold text-sm gold-gradient-text">Change Password</h3>
+                    <div>
+                        <label class="text-xs text-gray-300 block mb-1">New Password</label>
+                        <input type="password" id="newPassInput" class="luxury-input w-full px-3 py-2 rounded-xl text-xs">
+                    </div>
+                    <button onclick="updatePassword()" class="w-full py-2.5 gold-gradient-bg text-black font-bold rounded-xl text-xs shadow-lg">Update Password</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function updatePassword() {
+            const newPass = document.getElementById('newPassInput').value.trim();
+            if (!newPass) {
+                showToast("Error", "Please enter new password.", "error");
+                return;
+            }
+            db.currentUser.pass = newPass;
+            let u = db.users.find(x => x.mob === db.currentUser.mob);
+            if (u) u.pass = newPass;
+            saveData();
+            document.querySelector('.fixed').remove();
+            showToast("Success", "Password updated successfully.");
+        }
+
+        // --- 6. SECRET ADMIN PANEL ---
+        function renderAdminPanel(role) {
+            const container = document.getElementById('mainContent');
+            document.getElementById('mainHeader').classList.add('hidden');
+            document.getElementById('bottomNav').classList.add('hidden');
+
+            const totalDepEasypaisa = db.deposits.filter(d => d.method === 'easypaisa' && d.status === 'success').reduce((acc, d) => acc + d.amount, 0);
+            const totalDepJazzcash = db.deposits.filter(d => d.method === 'jazzcash' && d.status === 'success').reduce((acc, d) => acc + d.amount, 0);
+            const totalWdrEasypaisa = db.withdrawals.filter(w => w.method === 'easypaisa' && w.status === 'success').reduce((acc, w) => acc + w.amount, 0);
+            const totalWdrJazzcash = db.withdrawals.filter(w => w.method === 'jazzcash' && w.status === 'success').reduce((acc, w) => acc + w.amount, 0);
+
+            const pendingDeps = db.deposits.filter(d => d.status === 'pending');
+            const pendingWdrs = db.withdrawals.filter(w => w.status === 'pending');
+
+            const epDeposits = db.deposits.filter(d => d.method === 'easypaisa');
+            const jcDeposits = db.deposits.filter(d => d.method === 'jazzcash');
+            const epWithdrawals = db.withdrawals.filter(w => w.method === 'easypaisa');
+            const jcWithdrawals = db.withdrawals.filter(w => w.method === 'jazzcash');
+
+            container.innerHTML = `
+                <div class="p-4 space-y-4 w-full box-border pb-16">
+                    <div class="flex items-center justify-between border-b border-luxury-border pb-3">
+                        <div>
+                            <h2 class="font-cinzel font-bold text-lg gold-gradient-text">MASTER ADMIN PANEL</h2>
+                            <p class="text-[10px] text-luxury-gold uppercase">Role: ${role.toUpperCase()}</p>
+                        </div>
+                        <button onclick="initApp()" class="px-4 py-2 rounded-xl bg-luxury-card border border-luxury-border text-white text-xs font-bold shrink-0">Exit Panel</button>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-4 space-y-3">
+                        <h3 class="font-cinzel font-bold text-xs text-white">System Controls & Reset</h3>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-300">Kill Switch (Regional App Off)</span>
+                            <button onclick="toggleKillSwitch()" class="px-4 py-1.5 rounded-lg ${db.killSwitch ? 'bg-red-600 text-white' : 'bg-green-600 text-black'} font-bold text-xs shrink-0">${db.killSwitch ? 'ACTIVATED (OFF)' : 'NORMAL (ON)'}</button>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-luxury-border">
+                            <span class="text-xs text-gray-300">Reset All Stats / Balances to Zero</span>
+                            <button onclick="resetAllStatsToZero()" class="px-3 py-1.5 rounded-lg bg-red-900/40 text-red-400 border border-red-500/30 font-bold text-xs shrink-0"><i class="fa-solid fa-rotate-left mr-1"></i>Reset Stats</button>
+                        </div>
+                        <div class="pt-2">
+                            <label class="text-[11px] text-gray-400 block mb-1">Invite Link Config</label>
+                            <input type="text" id="adminSettingInvite" value="${db.settings.inviteLink}" class="luxury-input w-full px-3 py-2 rounded-xl text-xs mb-2">
+                            <label class="text-[11px] text-gray-400 block mb-1">Download App Link Config</label>
+                            <input type="text" id="adminSettingDownload" value="${db.settings.appDownloadLink}" class="luxury-input w-full px-3 py-2 rounded-xl text-xs mb-2">
+                            <button onclick="saveAdminSettings()" class="w-full py-2 gold-gradient-bg text-black font-bold rounded-xl text-xs shadow-lg">Save Settings & Publish</button>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Customer Support Chats Folder with Internal Scrolling -->
+                    <div class="luxury-card rounded-2xl p-4 space-y-3 border border-luxury-gold/30">
+                        <div onclick="toggleAdminChatFolder()" class="flex items-center justify-between cursor-pointer">
+                            <h3 class="font-cinzel font-bold text-xs text-white flex items-center gap-2">
+                                <i class="fa-solid fa-folder-open text-luxury-gold"></i> Customer Support Messages Folder
+                            </h3>
+                            <i id="chatFolderArrow" class="fa-solid fa-chevron-down text-xs text-luxury-gold"></i>
+                        </div>
+                        <div id="adminChatFolderContent" class="space-y-2 max-h-56 overflow-y-auto hidden pt-2 border-t border-luxury-border">
+                            ${renderAdminChatList(role)}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="luxury-card rounded-2xl p-4">
+                            <p class="text-[10px] text-gray-400">Easypaisa Deposit</p>
+                            <p class="font-bold text-sm text-green-400">Rs. ${totalDepEasypaisa.toLocaleString()}</p>
+                        </div>
+                        <div class="luxury-card rounded-2xl p-4">
+                            <p class="text-[10px] text-gray-400">JazzCash Deposit</p>
+                            <p class="font-bold text-sm text-green-400">Rs. ${totalDepJazzcash.toLocaleString()}</p>
+                        </div>
+                        <div class="luxury-card rounded-2xl p-4">
+                            <p class="text-[10px] text-gray-400">Easypaisa Withdraw</p>
+                            <p class="font-bold text-sm text-yellow-400">Rs. ${totalWdrEasypaisa.toLocaleString()}</p>
+                        </div>
+                        <div class="luxury-card rounded-2xl p-4">
+                            <p class="text-[10px] text-gray-400">JazzCash Withdraw</p>
+                            <p class="font-bold text-sm text-yellow-400">Rs. ${totalWdrJazzcash.toLocaleString()}</p>
+                        </div>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-4 space-y-3">
+                        <h3 class="font-cinzel font-bold text-xs text-white">Pending Deposits Approval (${pendingDeps.length})</h3>
+                        <div class="space-y-3">
+                            ${pendingDeps.length === 0 ? '<p class="text-xs text-gray-500 text-center py-2">No pending deposits.</p>' : pendingDeps.map(d => `
+                                <div class="p-3 rounded-xl bg-luxury-darkBg border border-luxury-border space-y-2 text-xs">
+                                    <div class="flex justify-between">
+                                        <span class="font-bold text-white">${d.userName} (${d.userMob})</span>
+                                        <span class="text-luxury-gold font-bold">Rs. ${d.amount} (${d.method.toUpperCase()})</span>
+                                    </div>
+                                    <div class="flex justify-center my-2 bg-black/40 p-2 rounded-xl border border-luxury-border cursor-pointer" onclick="openSlipModal('${d.slip}')">
+                                        <img src="${d.slip}" class="max-h-48 rounded-lg object-contain hover:scale-105 transition-transform" alt="Slip">
+                                    </div>
+                                    <p class="text-[10px] text-center text-luxury-gold italic">Tap image to view full slip</p>
+                                    <div class="flex gap-2">
+                                        <button onclick="approveDeposit('${d.id}')" class="flex-1 py-1.5 rounded-lg bg-green-600 text-black font-bold text-xs">Approve / Success</button>
+                                        <button onclick="rejectDeposit('${d.id}')" class="flex-1 py-1.5 rounded-lg bg-red-600 text-white font-bold text-xs">Reject</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Easypaisa History Management -->
+                    <div class="luxury-card rounded-2xl p-4 space-y-3">
+                        <h3 class="font-cinzel font-bold text-xs text-white">Easypaisa History Management</h3>
+                        <div class="space-y-2 max-h-48 overflow-y-auto">
+                            <p class="text-[10px] text-luxury-gold font-bold">Deposits:</p>
+                            ${epDeposits.length === 0 ? '<p class="text-xs text-gray-500">No Easypaisa deposits.</p>' : epDeposits.map(d => `
+                                <div class="flex justify-between items-center bg-luxury-darkBg p-2 rounded-lg border border-luxury-border text-xs">
+                                    <span class="truncate pr-2">${d.userName} - Rs. ${d.amount} (${d.status})</span>
+                                    <button onclick="removeDepositRecord('${d.id}', '${role}')" class="text-red-400 hover:text-red-200 px-2 py-1 bg-red-950/40 rounded border border-red-500/35 shrink-0"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            `).join('')}
+                            <p class="text-[10px] text-luxury-gold font-bold pt-2">Withdrawals:</p>
+                            ${epWithdrawals.length === 0 ? '<p class="text-xs text-gray-500">No Easypaisa withdrawals.</p>' : epWithdrawals.map(w => `
+                                <div class="flex justify-between items-center bg-luxury-darkBg p-2 rounded-lg border border-luxury-border text-xs">
+                                    <span class="truncate pr-2">${w.userName} - Rs. ${w.amount} (${w.status})</span>
+                                    <button onclick="removeWithdrawalRecord('${w.id}', '${role}')" class="text-red-400 hover:text-red-200 px-2 py-1 bg-red-950/40 rounded border border-red-500/35 shrink-0"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- JazzCash History Management -->
+                    <div class="luxury-card rounded-2xl p-4 space-y-3">
+                        <h3 class="font-cinzel font-bold text-xs text-white">JazzCash History Management</h3>
+                        <div class="space-y-2 max-h-48 overflow-y-auto">
+                            <p class="text-[10px] text-luxury-gold font-bold">Deposits:</p>
+                            ${jcDeposits.length === 0 ? '<p class="text-xs text-gray-500">No JazzCash deposits.</p>' : jcDeposits.map(d => `
+                                <div class="flex justify-between items-center bg-luxury-darkBg p-2 rounded-lg border border-luxury-border text-xs">
+                                    <span class="truncate pr-2">${d.userName} - Rs. ${d.amount} (${d.status})</span>
+                                    <button onclick="removeDepositRecord('${d.id}', '${role}')" class="text-red-400 hover:text-red-200 px-2 py-1 bg-red-950/40 rounded border border-red-500/35 shrink-0"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            `).join('')}
+                            <p class="text-[10px] text-luxury-gold font-bold pt-2">Withdrawals:</p>
+                            ${jcWithdrawals.length === 0 ? '<p class="text-xs text-gray-500">No JazzCash withdrawals.</p>' : jcWithdrawals.map(w => `
+                                <div class="flex justify-between items-center bg-luxury-darkBg p-2 rounded-lg border border-luxury-border text-xs">
+                                    <span class="truncate pr-2">${w.userName} - Rs. ${w.amount} (${w.status})</span>
+                                    <button onclick="removeWithdrawalRecord('${w.id}', '${role}')" class="text-red-400 hover:text-red-200 px-2 py-1 bg-red-950/40 rounded border border-red-500/35 shrink-0"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-4 space-y-3">
+                        <h3 class="font-cinzel font-bold text-xs text-white">Pending Withdrawals (${pendingWdrs.length})</h3>
+                        <div class="space-y-3">
+                            ${pendingWdrs.length === 0 ? '<p class="text-xs text-gray-500 text-center py-2">No pending withdrawals.</p>' : pendingWdrs.map(w => `
+                                <div class="p-3 rounded-xl bg-luxury-darkBg border border-luxury-border space-y-1.5 text-xs">
+                                    <div class="flex justify-between">
+                                        <span class="font-bold text-white">${w.userName} (${w.userMob})</span>
+                                        <span class="text-yellow-400 font-bold">Rs. ${w.amount}</span>
+                                    </div>
+                                    <p class="text-gray-300">Method: ${w.method.toUpperCase()} | Title: ${w.holder} | Acc: ${w.accNum}</p>
+                                    <p class="text-luxury-gold font-medium">Receive: Rs. ${w.receiveAmount} (Fee: Rs. ${w.fee})</p>
+                                    <div class="flex gap-2 pt-2">
+                                        <button onclick="approveWithdrawal('${w.id}')" class="flex-1 py-1.5 rounded-lg bg-green-600 text-black font-bold text-xs">Approve / Success</button>
+                                        <button onclick="rejectWithdrawal('${w.id}')" class="flex-1 py-1.5 rounded-lg bg-red-600 text-white font-bold text-xs">Reject</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-4 space-y-3">
+                        <h3 class="font-cinzel font-bold text-xs text-white">User Accounts & Credentials (${db.users.length})</h3>
+                        <div class="space-y-2">
+                            ${db.users.map(u => `
+                                <div class="p-3 rounded-xl bg-luxury-darkBg border border-luxury-border space-y-2 text-xs">
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="font-bold text-white">${u.name} (${u.mob})</p>
+                                            <p class="text-[10px] text-gray-400">ID: ${u.id} | Password: <span class="text-luxury-gold font-bold">${u.pass}</span> | Bal: Rs. ${u.balance}</p>
+                                        </div>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.status === 'banned' ? 'bg-red-900 text-red-300' : 'bg-green-900 text-green-300'}">${u.status}</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <input type="number" id="adj_${u.mob}" placeholder="New Bal" class="luxury-input w-24 px-2 py-1.5 rounded-lg text-xs">
+                                        <button onclick="adjustUserBalance('${u.mob}')" class="px-2.5 py-1.5 rounded-lg gold-gradient-bg text-black font-bold text-[11px]">Set</button>
+                                        <button onclick="toggleUserBan('${u.mob}')" class="px-2.5 py-1.5 rounded-lg ${u.status === 'banned' ? 'bg-green-600 text-black' : 'bg-yellow-600 text-black'} font-bold text-[11px]">${u.status === 'banned' ? 'Unban' : 'Ban'}</button>
+                                        <button onclick="removeUser('${u.mob}')" class="px-2.5 py-1.5 rounded-lg bg-red-600 text-white font-bold text-[11px]"><i class="fa-solid fa-trash"></i></button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleAdminChatFolder() {
+            const content = document.getElementById('adminChatFolderContent');
+            const arrow = document.getElementById('chatFolderArrow');
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                arrow.className = "fa-solid fa-chevron-up text-xs text-luxury-gold";
+            } else {
+                content.classList.add('hidden');
+                arrow.className = "fa-solid fa-chevron-down text-xs text-luxury-gold";
+            }
+        }
+
+        function renderAdminChatList(role) {
+            let html = '';
+            let chatKeys = Object.keys(db.chats || {});
+            let relevantKeys = chatKeys.filter(k => k.endsWith('_' + role));
+
+            if (relevantKeys.length === 0) {
+                return '<p class="text-xs text-gray-500 text-center py-3">No user messages yet.</p>';
+            }
+
+            relevantKeys.forEach(key => {
+                let userId = key.split('_')[0];
+                let userObj = db.users.find(u => u.id === userId);
+                let userName = userObj ? userObj.name : (db.chats[key].find(m => m.senderName)?.senderName || 'User');
+                let userMob = userObj ? userObj.mob : (db.chats[key].find(m => m.senderMob)?.senderMob || userId);
+                let lastMsg = db.chats[key][db.chats[key].length - 1]?.text || 'No messages';
+
+                html += `
+                    <div onclick="openAdminChatModal('${key}', '${userName} (${userMob})', '${role}')" class="p-3 rounded-xl bg-luxury-darkBg border border-luxury-border flex items-center justify-between cursor-pointer hover:border-luxury-gold transition-all">
+                        <div class="truncate pr-2">
+                            <p class="font-bold text-white text-xs truncate"><i class="fa-solid fa-user mr-1 text-luxury-gold"></i> ${userName} (${userMob})</p>
+                            <p class="text-[10px] text-gray-400 truncate">Last: ${lastMsg}</p>
+                        </div>
+                        <span class="px-2 py-1 rounded-lg gold-gradient-bg text-black font-bold text-[10px] shrink-0">Open Chat</span>
+                    </div>
+                `;
+            });
+            return html;
+        }
+
+        function openAdminChatModal(chatKey, titleName, role) {
+            const adminTitle = role === 'owner' ? '👑 Owner' : `🛡️ ${role.toUpperCase()}`;
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col max-w-md mx-auto';
+            modal.innerHTML = `
+                <div class="p-4 bg-luxury-card border-b border-luxury-border flex items-center justify-between">
+                    <div class="flex items-center gap-3 truncate pr-2">
+                        <div class="w-10 h-10 rounded-full gold-gradient-bg flex items-center justify-center text-black font-bold shrink-0"><i class="fa-solid fa-user"></i></div>
+                        <div class="truncate">
+                            <h3 class="font-cinzel font-bold text-white text-sm truncate">${titleName}</h3>
+                            <p class="text-[10px] text-luxury-gold">Replier: ${adminTitle}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="clearAdminChat('${chatKey}', '${role}')" class="px-3 py-1.5 rounded-lg bg-red-900/40 text-red-400 border border-red-500/30 text-xs font-bold"><i class="fa-solid fa-trash mr-1"></i>Clear</button>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+                <div id="adminChatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
+                <div class="p-3 bg-luxury-card border-t border-luxury-border flex items-center gap-2">
+                    <input type="text" id="adminChatInputMsg" placeholder="Reply as ${adminTitle}..." class="luxury-input flex-1 px-4 py-2.5 rounded-xl text-xs">
+                    <button onclick="sendAdminChatMessage('${chatKey}', '${adminTitle}', '${role}')" class="px-4 py-2.5 gold-gradient-bg text-black font-bold rounded-xl text-xs shadow-lg"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            renderAdminChatMessages(chatKey);
+        }
+
+        function renderAdminChatMessages(chatKey) {
+            const box = document.getElementById('adminChatMessagesBox');
+            if (!box) return;
+            const messages = db.chats[chatKey] || [];
+            
+            box.innerHTML = messages.map(m => {
+                let senderLabel = m.sender === 'user' ? (m.senderName || 'User') : (m.senderName || 'Admin');
+                return `
+                    <div class="flex flex-col ${m.sender === 'admin' ? 'items-end' : 'items-start'}">
+                        <span class="text-[9px] text-luxury-gold mb-0.5">${senderLabel}</span>
+                        <div class="max-w-[80%] p-3 rounded-2xl text-xs ${m.sender === 'admin' ? 'gold-gradient-bg text-black rounded-br-none font-medium' : 'bg-luxury-card border border-luxury-border text-white rounded-bl-none'}">
+                            ${m.text}
+                        </div>
+                        <span class="text-[9px] text-gray-500 mt-1">${new Date(m.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                    </div>
+                `;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendAdminChatMessage(chatKey, adminTitle, role) {
+            const input = document.getElementById('adminChatInputMsg');
+            const text = input.value.trim();
+            if (!text) return;
+
+            if (!db.chats[chatKey]) db.chats[chatKey] = [];
+            db.chats[chatKey].push({ 
+                sender: 'admin', 
+                senderName: adminTitle, 
+                text, 
+                time: new Date().toISOString() 
+            });
+            saveData();
+            input.value = '';
+            renderAdminChatMessages(chatKey);
+            showToast("Reply Sent", `Message sent to user as ${adminTitle}`);
+        }
+
+        function clearAdminChat(chatKey, role) {
+            if (confirm("Are you sure you want to clear this chat history?")) {
+                db.chats[chatKey] = [];
+                saveData();
+                renderAdminChatMessages(chatKey);
+                showToast("Chat Cleared", "Chat history has been cleared.");
+            }
+        }
+
+        function removeDepositRecord(depId, role) {
+            if (confirm("Are you sure you want to remove this deposit record?")) {
+                db.deposits = db.deposits.filter(d => d.id !== depId);
+                saveData();
+                showToast("Removed", "Deposit record deleted.");
+                renderAdminPanel(role);
+            }
+        }
+
+        function removeWithdrawalRecord(wId, role) {
+            if (confirm("Are you sure you want to remove this withdrawal record?")) {
+                db.withdrawals = db.withdrawals.filter(w => w.id !== wId);
+                saveData();
+                showToast("Removed", "Withdrawal record deleted.");
+                renderAdminPanel(role);
+            }
+        }
+
+        function resetAllStatsToZero() {
+            if (confirm("Are you sure you want to reset all users' balances and clear deposits/withdrawals?")) {
+                db.users.forEach(u => {
+                    u.balance = 0;
+                    u.totalEarning = 0;
+                    u.activePlan = null;
+                    u.lastClaimTime = null;
+                    u.referralBonusGiven = false;
+                });
+                db.deposits = [];
+                db.withdrawals = [];
+                saveData();
+                showToast("Reset Complete", "All stats and balances have been reset to zero.");
+                renderAdminPanel('owner');
+            }
+        }
+
+        function openSlipModal(imgSrc) {
+            document.getElementById('fullSlipImg').src = imgSrc;
+            document.getElementById('slipModal').classList.remove('hidden');
+        }
+
+        function toggleKillSwitch() {
+            db.killSwitch = !db.killSwitch;
+            saveData();
+            showToast("Kill Switch Updated", `System status: ${db.killSwitch ? 'OFF' : 'ON'}`);
+            renderAdminPanel('owner');
+        }
+
+        function saveAdminSettings() {
+            db.settings.inviteLink = document.getElementById('adminSettingInvite').value.trim();
+            db.settings.appDownloadLink = document.getElementById('adminSettingDownload').value.trim();
+            saveData();
+            showToast("Published", "Settings and links updated successfully.");
+        }
+
+        // --- 20% DEPOSIT REFERRAL BONUS LOGIC (EXACTLY 1 TIME PER USER) ---
+        function approveDeposit(depId) {
+            const dep = db.deposits.find(d => d.id === depId);
+            if (!dep || dep.status !== 'pending') return;
+
+            dep.status = 'success';
+            const user = db.users.find(u => u.mob === dep.userMob);
+            
+            if (user) {
+                user.balance += dep.amount;
+
+                // Check if user was referred and hasn't given bonus yet
+                if (user.referredBy && user.referredBy !== MASTER_REF && !user.referralBonusGiven) {
+                    const referrer = db.users.find(u => u.refCode === user.referredBy || u.mob === user.referredBy);
+                    if (referrer) {
+                        const bonusAmount = dep.amount * 0.20; // Exactly 20% of deposit amount
+                        referrer.balance += bonusAmount;
+                        user.referralBonusGiven = true; // Mark as given so it happens only once
+
+                        const refIdx = db.users.findIndex(u => u.mob === referrer.mob);
+                        if (refIdx !== -1) db.users[refIdx] = referrer;
+
+                        showToast("Referral Bonus Added", `Referrer (${referrer.name}) received Rs. ${bonusAmount} (20% deposit bonus)!`);
+                    }
+                }
+
+                const uIdx = db.users.findIndex(u => u.mob === user.mob);
+                if (uIdx !== -1) db.users[uIdx] = user;
+            }
+
+            saveData();
+            showToast("Approved", `Deposit of Rs. ${dep.amount} approved successfully.`);
+            renderAdminPanel('owner');
+        }
+
+        function rejectDeposit(depId) {
+            const dep = db.deposits.find(d => d.id === depId);
+            if (dep) {
+                dep.status = 'rejected';
+                saveData();
+                showToast("Rejected", "Deposit request rejected.");
+                renderAdminPanel('owner');
+            }
+        }
+
+        function approveWithdrawal(wId) {
+            const w = db.withdrawals.find(x => x.id === wId);
+            if (w) {
+                w.status = 'success';
+                saveData();
+                showToast("Approved", "Withdrawal marked as success.");
+                renderAdminPanel('owner');
+            }
+        }
+
+        function rejectWithdrawal(wId) {
+            const w = db.withdrawals.find(x => x.id === wId);
+            if (w) {
+                w.status = 'rejected';
+                const user = db.users.find(u => u.mob === w.userMob);
+                if (user) {
+                    user.balance += w.amount;
+                    const uIdx = db.users.findIndex(u => u.mob === user.mob);
+                    if (uIdx !== -1) db.users[uIdx] = user;
+                }
+                saveData();
+                showToast("Rejected", "Withdrawal rejected and refunded to user balance.");
+                renderAdminPanel('owner');
+            }
+        }
+
+        function adjustUserBalance(mob) {
+            const val = parseFloat(document.getElementById(`adj_${mob}`).value);
+            if (isNaN(val)) return;
+            const user = db.users.find(u => u.mob === mob);
+            if (user) {
+                user.balance = val;
+                const uIdx = db.users.findIndex(u => u.mob === user.mob);
+                if (uIdx !== -1) db.users[uIdx] = user;
+                saveData();
+                showToast("Updated", `User balance set to Rs. ${val}`);
+                renderAdminPanel('owner');
+            }
+        }
+
+        function toggleUserBan(mob) {
+            const user = db.users.find(u => u.mob === mob);
+            if (user) {
+                user.status = user.status === 'banned' ? 'active' : 'banned';
+                const uIdx = db.users.findIndex(u => u.mob === user.mob);
+                if (uIdx !== -1) db.users[uIdx] = user;
+                saveData();
+                showToast("Updated", `User status changed to ${user.status}`);
+                renderAdminPanel('owner');
+            }
+        }
+
+        function removeUser(mob) {
+            if (confirm("Are you sure you want to remove this account?")) {
+                db.users = db.users.filter(u => u.mob !== mob);
+                saveData();
+                showToast("Removed", "User account removed.");
+                renderAdminPanel('owner');
+            }
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
